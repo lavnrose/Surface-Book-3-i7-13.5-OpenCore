@@ -1,23 +1,42 @@
 ![OpenCore logo](https://github.com/acidanthera/OpenCorePkg/raw/master/Docs/Logos/OpenCore_with_text_Small.png)
 
-# Surface-Book-3-OpenCore
-macOS on the Microsoft Surface Book 3 thanks to [Acidanthera's OpenCore bootloader](https://github.com/acidanthera/OpenCorePkg).
+# SurfaceBook 3 i7 13.5" OpenCore
+macOS on the Microsoft Surface Book 3 forked from [Surface-Book-3-OpenCore](https://github.com/jlempen/Surface-Book-3-OpenCore).
 
 > [!NOTE]
 > This repo is kept alive for informational purposes only.
->
 > As I don't own this laptop anymore, I won't be able to provide any help or update for it.
 
 ## Software Specifications
 | Software         | Version                            |
 | ---------------- | ---------------------------------- |
-| Target OS        | Apple macOS 15 Sequoia, 14 Sonoma and 13 Ventura |
-| OpenCore         | [MOD-OC v1.0.5](https://github.com/wjz304/OpenCore_NO_ACPI_Build/releases/download/1.0.5_b56882c/OpenCore-Mod-1.0.5-RELEASE.zip) |
-| SMBIOS           | MacBookPro16,2 |
+| Target OS        | [Apple macOS Tahoe (26.7.3)](https://support.apple.com/ko-kr/122868) |
+| OpenCore         | [v1.0.8](https://github.com/acidanthera/OpenCorePkg/releases/download/1.0.8/OpenCore-1.0.8-RELEASE.zip) |
+| SMBIOS           | [MacBookPro16,2](https://support.apple.com/111339) |
 | SSD format       | APFS file system, GPT partition table |
 
+## Computer Specifications
+| Device           | Hardware                           |
+| ---------------- | ---------------------------------- |
+| CPU              | [Intel Core i7-1065G7](https://www.intel.com/content/www/us/en/products/sku/196597/intel-core-i71065g7-processor-8m-cache-up-to-3-90-ghz/specifications.html)  |
+| iGPU             | Intel Iris Plus Graphics |
+| dGPU             | NVIDIA GeForce GTX 1650 with Max-Q Design |
+| Audio            | Realtek ALC274 |
+| RAM              | 32 GB RAM |
+| Wifi + Bluetooth | Wifi6 AX200, Bluetooth 5.0 |
+| Storage          | Kioxia/Toshiba/SK Hynix PCIe SSD |
+| USB Type-C 3.1 Gen 1 | Supports Power Delivery and DisplayPort |
+| SDXC Card Reader | Full size SDXC UHS-I / UHS-II USB Card Reader |
+| Cameras | 5 MP front and 8 MP rear cameras with 1080p HD video |
+| IR camera | Intel(R) AVStream Camera 2500, ISP Interface |
+| Keyboard / Trackpad | Detachable keyboard/trackpad deck |
+| Display | 13.50 inch 3:2, 3000 x 2000 or 15 inch 3:2, 3240 x 2160 201 PPI |
+| Touchscreen | 10-point capacitive |
+| Dual batteries | One battery in the clipboard and one in the keyboard deck |
+| Ambient light sensor | |
+
 ## Abstract
-The `Intel 13.5-Inch and 15-Inch Surface Book 3` line of laptops runs macOS quite well. However, a few things are still broken.
+The `Intel 13.5-Inch Surface Book 3` line of laptops runs macOS quite well. However, a few things are still broken.
 
 Only the battery of the clipboard (tablet part of the laptop) is detected by macOS. The much larger battery in the keyboard deck is not appearing in the power settings.
 
@@ -29,8 +48,6 @@ ACPI S3 Sleep is broken, but ACPI S4 Hibernate works great, though, and resuming
 
 The battery runtime is around five hours.
 
-> [!TIP]
-> I recommend installing `macOS 13 Ventura` rather than the newer `macOS 14 Sonoma` or `macOS 15 Sequoia`. The builtin Intel Wireless chip works almost perfectly with Apple's iServices and Continuity features on Ventura while those features are partially broken at the moment on newer versions of macOS.
 
 > [!IMPORTANT]
 > For macOS to be able to boot on the Surface Book 3, the `Secure Boot` option _**must be disabled**_ [in the UEFI](https://github.com/jlempen/Surface-Book-3-OpenCore#uefi-settings). The boot screen will then display a large red bar with a padlock symbol at the top of the display when Secure Boot is disabled.
@@ -46,7 +63,7 @@ The battery runtime is around five hours.
 > If this method doesn't work for you, you could also add the boot argument `-igfxvesa` to the `NVRAM` -> `7C436110-AB2A-4BBB-A880-FE41995C9F82` -> `boot-args` section of your `config.plist` file. This disables the Intel Graphics acceleration. Once macOS is installed, simply remove the `-igfxvesa` boot argument from your `config.plist` file and reboot your laptop to enjoy full graphics acceleration.
 
 > [!CAUTION]
-> According to [this tip from TheRaddish1313](https://github.com/jlempen/Surface-Book-3-OpenCore/issues/5#issue-4965648174), if you want to dual-boot macOS and Windows, you'll have to boot into Windows and disable all the firmware drivers in the Hardware section of the Control Panel before downgrading the UEFI BIOS with a Linux distribution.
+> According to [this tip from TheRaddish1313](https://github.com/jlempen/Surface-Book-3-OpenCore/issues/5#issue-4965648174), if you want to dual-boot macOS and Windows, you'll have to boot into Windows and **disable all the firmware drivers in the Hardware section** of the Control Panel before downgrading the UEFI BIOS with a Linux distribution.
 
 ## Disclaimer
 This repository is neither a howto nor an installation manual. Using these files requires at least basic knowledge of [Acidanthera's OpenCore bootloader](https://github.com/acidanthera/OpenCorePkg), ACPI, UEFI and the art of hackintoshing in general. I recommend reading the excellent [Dortania's OpenCore Install Guide](https://dortania.github.io/OpenCore-Install-Guide), as well as all its linked resources. For those who wish to improve their hackintoshing knowledge, [5T33Z0's OC-Little-Translated](https://github.com/5T33Z0/OC-Little-Translated) repository is the most comprehensive resource I've found on the subject.
@@ -60,35 +77,15 @@ Please be aware that all `PlatformInfo` and `SMBIOS` information was removed fro
 
 An UEFI firmware released by Micro$oft in August 2023 broke the Surface Book 3's trackpad in macOS in several ways. Downgrading the UEFI firmware to the last known working version `13.101.140.0` is required to fix the trackpad and hibernate mode 25 on macOS. See the detailed instructions below to easily downgrade the UEFI firmware.
 
-`AirportItlwm-Ventura.kext`, `AirportItlwm-Sonoma140.kext` and `AirportItlwm-Sonoma144.kext` from the [OpenIntelWireless repo](https://github.com/OpenIntelWireless/itlwm) are required to enable the Wifi chip. This EFI will dynamically load the appropriate kext for macOS Ventura or Sonoma depending on the running kernel. No need to manually replace the kext file when updating your version of macOS. As the Intel Wifi chip does not yet work with the `AirportItlwm.kext` in macOS Sequoia, you'll need to use the `Itlwm.kext` and its companion app [HeliPort](https://github.com/OpenIntelWireless/HeliPort/releases) to connect to a Wifi network. You'll find the latest stable `HeliPort.dmg` in the [Tools folder](https://github.com/jlempen/Surface-Book-3-OpenCore/blob/main/Tools/HeliPort.dmg) of this repo. This EFI will dynamically load the `Itlwm.kext` instead of `AirportItlwm.kext` when you boot into macOS Sequoia.
+###### Surface Book 3 (Intel AX201) running macOS Tahoe 26.7.3 is  supported by [ForbiddenItlwm](https://github.com/retropineaple/ForbiddenItlwm), enabling AirDrop, Universal Clipboard, and Handoff.
 
-This repository uses the unofficial OpenCore_NO_ACPI_Build fork of OpenCore by [btwise](https://gitee.com/btwise/OpenCore_NO_ACPI), wich is not endorsed by Acidanthera (the dev team behind OpenCore). The main (and only) difference between this fork and the official OpenCore version is that it allows to prevent ACPI injection (e.g. patches, tables, boot parameters) into other OSes besides macOS.
+While the standard `laobamac` fork lacks AWDL (Apple Wireless Direct Link) support, **ForbiddenItlwm** builds upon `laobamac` v2.4.1 by adding AWDL functionality and Bluetooth Low Energy advertisement patching (`BTLEAdvFixup`) to bring Apple Continuity features to Intel Wi-Fi cards.
 
-Windows and Linux should be detected automagically by the OpenCore boot loader even when installed after macOS.
+> [!WARNING] Important Caveats
+> 
+> * **Before macOS Updates:** You **must remove `-btleadv`** (along with any related flags like `-btleadvlocalkeys`, `-btleadvirklist`, or `-btleadvnodupfilter`) and reboot once before installing incremental macOS updates; otherwise, the update may fail.
+> * **Beta Software Risk:** As `0.7.0-beta.4` is experimental kernel-level software, verify stability on a USB drive first to avoid potential kernel panics or bootloops on your primary drive.
 
-<details>
-  <summary>Computer Specifications</summary>
-  
-## Computer Specifications
-| Device           | Hardware                           |
-| ---------------- | ---------------------------------- |
-| CPU              | Intel Core i7-1065G7 or Intel Core i5-1035G7 |
-| iGPU             | Intel Iris Plus Graphics |
-| dGPU             | NVIDIA GeForce GTX 1650 or 1660 Ti with Max-Q Design |
-| Audio            | Realtek ALC274 |
-| RAM              | 8, 16 or 32 GB RAM |
-| Wifi + Bluetooth | Wifi6 AX200, Bluetooth 5.0 |
-| Storage          | Kioxia/Toshiba/SK Hynix PCIe SSD |
-| USB Type-C 3.1 Gen 1 | Supports Power Delivery and DisplayPort |
-| SDXC Card Reader | Full size SDXC UHS-I / UHS-II USB Card Reader |
-| Cameras | 5 MP front and 8 MP rear cameras with 1080p HD video |
-| IR camera | Intel(R) AVStream Camera 2500, ISP Interface |
-| Keyboard / Trackpad | Detachable keyboard/trackpad deck |
-| Display | 13.50 inch 3:2, 3000 x 2000 or 15 inch 3:2, 3240 x 2160 201 PPI |
-| Touchscreen | 10-point capacitive |
-| Dual batteries | One battery in the clipboard and one in the keyboard deck |
-| Ambient light sensor | |
-</details>
 
 <details>
   <summary>What works</summary>
@@ -114,12 +111,19 @@ Windows and Linux should be detected automagically by the OpenCore boot loader e
 - [x] Hibernation (hibernatemode 25) - the device successfully wakes up from hibernation
 - [x] USB Type-C to USB3 & USB2
 - [x] USB Type-C Power Delivery
+- [x] AirPlay
+- [x] AirDrop (iPhone ↔ Mac)
+- [x] iMessage and push over Wi-Fi 
+- [x] Handoff, Universal Clipboard
 </details>
 
 <details>
   <summary>What needs some more work</summary>
   
 ## What needs some more work
+- [ ] Instant Hotspot (Not tedted.)
+- [ ] Front camera (Hint. [Surface-Laptop-3-OpenCore](https://github.com/jlempen/Surface-Laptop-3-OpenCore))
+- [ ] FaceTime
 - [ ] Sleep (hibernatemode 3) - the device only turns off the display without sleeping
 - [ ] The battery in the keyboard deck does not appear in the power settings
 - [ ] The keyboard and the trackpad are unresponsive after the clipboard (tablet part) is reattached to the keyboard deck
@@ -130,7 +134,6 @@ Windows and Linux should be detected automagically by the OpenCore boot loader e
   
 ## What will probably never work
 - [ ] IR camera (Windows Hello)
-- [ ] Front camera
 - [ ] Rear camera
 - [ ] Display output through USB-C
 </details>
@@ -349,21 +352,91 @@ Navigate to `System Settings -> Lock Screen -> Accessibility Options -> Accessib
 The most convenient way to show/hide the On-Screen Keyboard when using the Surface Book 3 as a tablet is with a touchscreen gesture. Here's how to set this up: navigate to `System Settings -> Accessibility -> Shortcuts` and uncheck every option but `Accessibility Keyboard`. This enables the keyboard shortcut `OPTION-COMMAND-F5` to show/hide the On-Screen Keyboard. Now use [BetterTouchTool](https://folivora.ai/) to assign this keyboard shortcut to a Trackpad/Touchscreen gesture. 
 </details>
 
-<details>
-  <summary>Fixing broken Apple Messages and FaceTime</summary>
-  
-## Fixing broken Apple Messages and FaceTime
-To fix issues with Apple Messages and FaceTime related to the [Intel Wireless driver](https://github.com/OpenIntelWireless/itlwm) on macOS Ventura and Sonoma, disable all `AirportItlwm-***.kext` entries under `Kernel -> Add` in your `config.plist` file and use the [itlwm_v2.3.0_stable.kext.zip](https://github.com/OpenIntelWireless/itlwm/releases/download/v2.3.0/itlwm_v2.3.0_stable.kext.zip) and its companion app [HeliPort](https://github.com/OpenIntelWireless/HeliPort/releases/download/v1.5.0/HeliPort.dmg) instead.
-The latest version 2.3.0 of itlwm.kext is already included in the Kext folder and `config.plist` file.
 
-In addition to the above, to enable `itlwm.kext` under macOS Ventura and macOS Sonoma, you need to delete any text (i.e. `24.0.0` and `24.99.99` respectively) in the `MinKernel` and `MaxKernel` fields under `Kernel -> Add -> itlwm.kext` in your `config.plist` file.
+<details>
+  <summary>Bootloader with UEFI</summary>
+  
+### Registering OpenCore in Surface Book 3 UEFI via Linux (`efibootmgr`)
+
+Since the Surface Book 3 UEFI settings screen does not have a built-in option to manually add boot entries, you must register OpenCore using `efibootmgr` in **Linux** and then adjust the boot order within the Surface UEFI.
+
+---
+
+### 1. Check the EFI Partition and `OpenCore.efi` Path
+
+First, verify the location of your EFI partition and the bootloader file path in the terminal.
+
+```bash
+lsblk -f
+```
+> [!NOTE]
+> *Exercise caution when running terminal commands.*
+
+* Typically, a `vfat` (FAT32) partition such as `nvme0n1p1` or `sda1` is mounted at `/boot/efi`.
+* Confirm that the `EFI/OC/OpenCore.efi` file actually exists inside that partition:
+
+```bash
+sudo ls -l /boot/efi/EFI/OC/OpenCore.efi
+```
+> [!NOTE]
+> * Exercise caution when running terminal commands.*
+
+---
+
+### 2. Add the OpenCore Entry to UEFI (`efibootmgr -c`)
+
+Once you have verified the file, run the following command to register a new OpenCore entry in UEFI.
+
+> [!WARNING]
+> The command below assumes your EFI partition is partition 1 (`nvme0n1p1`) on the `/dev/nvme0n1` disk. Modify the disk name and partition number to match what you found in Step 1.
+
+```bash
+sudo efibootmgr -c -d /dev/nvme0n1 -p 1 -L "macOS (OpenCore)" -l '\EFI\OC\OpenCore.efi'
+```
+> [!NOTE]
+> *Exercise caution when running terminal commands.*
+
+* `-d`: Disk path containing the EFI partition (e.g., `/dev/nvme0n1`)
+* `-p`: EFI partition number (e.g., `1` for `nvme0n1p1`)
+* `-L`: Display label in the UEFI menu (`"OpenCore"`)
+* `-l`: Path to the bootloader inside the EFI partition (must use backslashes `\`)
+
+---
+
+#### 3. Verify Registration and Set Boot Order
+
+1. Run `efibootmgr` again to verify that the `OpenCore` entry and its new 4-digit boot number have been created.
+
+> ```bash
+> efibootmgr
+> ```
+
+> [!NOTE]
+> *Exercise caution when running terminal commands.*
+
+2. Place the newly created OpenCore number (e.g., `0002`) first in the sequence to set it as the default boot option.
+
+```bash
+sudo efibootmgr -o 0002,0001
+```
+> [!NOTE]
+> *Exercise caution when running terminal commands.*
+
+3. Reboot and enter the Surface UEFI settings (**Volume Up (+)** + **Power button**), then navigate to **Boot configuration**. You should now see both **OpenCore** and **ubuntu** listed, and you can drag them to reorder the boot priority.
+
+> [!NOTE]
+> Surface UEFI sometimes resets or hides manually registered boot entries upon reboot. If OpenCore fails to appear in the Surface UEFI list or keeps resetting after registration, setting `GRUB_DEFAULT` to OpenCore within GRUB remains the most reliable method.
 </details>
+
 
 <details>
   <summary>Related repositories</summary>
   
 ## Related repositories
+* https://github.com/jlempen/Surface-Book-3-OpenCore
+* https://github.com/jlempen/Surface-Laptop-3-OpenCore
 * https://github.com/jc-bao/surface-laptop3-ventura
 * https://github.com/Xiashangning/BigSurface
 * https://github.com/Xiashangning/IPTSDaemon
+* https://github.com/retropineaple/ForbiddenItlwm
 </details>

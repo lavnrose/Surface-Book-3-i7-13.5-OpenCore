@@ -81,7 +81,8 @@ An UEFI firmware released by Micro$oft in August 2023 broke the Surface Book 3's
 
 While the standard `laobamac` fork lacks AWDL (Apple Wireless Direct Link) support, **ForbiddenItlwm** builds upon `laobamac` v2.4.1 by adding AWDL functionality and Bluetooth Low Energy advertisement patching (`BTLEAdvFixup`) to bring Apple Continuity features to Intel Wi-Fi cards.
 
-> [!WARNING] Important Caveats
+> [!WARNING]
+> #### Important Caveats
 > 
 > * **Before macOS Updates:** You **must remove `-btleadv`** (along with any related flags like `-btleadvlocalkeys`, `-btleadvirklist`, or `-btleadvnodupfilter`) and reboot once before installing incremental macOS updates; otherwise, the update may fail.
 > * **Beta Software Risk:** As `0.7.0-beta.4` is experimental kernel-level software, verify stability on a USB drive first to avoid potential kernel panics or bootloops on your primary drive.
@@ -369,17 +370,21 @@ First, verify the location of your EFI partition and the bootloader file path in
 ```bash
 lsblk -f
 ```
+
 > [!NOTE]
 > *Exercise caution when running terminal commands.*
+>
 
 * Typically, a `vfat` (FAT32) partition such as `nvme0n1p1` or `sda1` is mounted at `/boot/efi`.
-* Confirm that the `EFI/OC/OpenCore.efi` file actually exists inside that partition:
+> * Confirm that the `EFI/OC/OpenCore.efi` file actually exists inside that partition:
 
 ```bash
 sudo ls -l /boot/efi/EFI/OC/OpenCore.efi
 ```
+
 > [!NOTE]
 > * Exercise caution when running terminal commands.*
+>
 
 ---
 
@@ -389,12 +394,15 @@ Once you have verified the file, run the following command to register a new Ope
 
 > [!WARNING]
 > The command below assumes your EFI partition is partition 1 (`nvme0n1p1`) on the `/dev/nvme0n1` disk. Modify the disk name and partition number to match what you found in Step 1.
+> 
 
 ```bash
 sudo efibootmgr -c -d /dev/nvme0n1 -p 1 -L "macOS (OpenCore)" -l '\EFI\OC\OpenCore.efi'
 ```
+
 > [!NOTE]
 > *Exercise caution when running terminal commands.*
+>
 
 * `-d`: Disk path containing the EFI partition (e.g., `/dev/nvme0n1`)
 * `-p`: EFI partition number (e.g., `1` for `nvme0n1p1`)
@@ -413,19 +421,23 @@ sudo efibootmgr -c -d /dev/nvme0n1 -p 1 -L "macOS (OpenCore)" -l '\EFI\OC\OpenCo
 
 > [!NOTE]
 > *Exercise caution when running terminal commands.*
+> 
 
 2. Place the newly created OpenCore number (e.g., `0002`) first in the sequence to set it as the default boot option.
 
 ```bash
 sudo efibootmgr -o 0002,0001
 ```
+
 > [!NOTE]
 > *Exercise caution when running terminal commands.*
+> 
 
 3. Reboot and enter the Surface UEFI settings (**Volume Up (+)** + **Power button**), then navigate to **Boot configuration**. You should now see both **OpenCore** and **ubuntu** listed, and you can drag them to reorder the boot priority.
 
 > [!NOTE]
 > Surface UEFI sometimes resets or hides manually registered boot entries upon reboot. If OpenCore fails to appear in the Surface UEFI list or keeps resetting after registration, setting `GRUB_DEFAULT` to OpenCore within GRUB remains the most reliable method.
+
 </details>
 
 
